@@ -1,0 +1,30 @@
+name: Rassegna Stampa Giornaliera
+
+on:
+  schedule:
+    # Ogni giorno lavorativo alle 07:00 CET (06:00 UTC)
+    - cron: "0 6 * * 1-5"
+  workflow_dispatch:   # permette di lanciare manualmente dalla UI di GitHub
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install feedparser
+
+      - name: Run rassegna stampa
+        env:
+          GMAIL_USER:       ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASS:   ${{ secrets.GMAIL_APP_PASS }}
+          RECIPIENT_EMAIL:  ${{ secrets.RECIPIENT_EMAIL }}
+        run: python rassegna.py
